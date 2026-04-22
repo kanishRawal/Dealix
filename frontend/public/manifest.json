@@ -1,11 +1,11 @@
 {
-  "name": "PriceGhost",
-  "short_name": "PriceGhost",
-  "description": "Track product prices and get notified when they drop",
+  "name": "Dealix",
+  "short_name": "Dealix",
+  "description": "Track deals and price drops",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#6366f1",
+  "background_color": "#0A0A0A",
+  "theme_color": "#3B82F6",
   "orientation": "portrait-primary",
   "icons": [
     {

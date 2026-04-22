@@ -712,7 +712,7 @@ export const priceHistoryQueries = {
   create: async (
     productId: number,
     price: number,
-    currency: string = 'USD',
+    currency: string = 'INR',
     aiStatus: AIStatus = null
   ): Promise<PriceHistory> => {
     const result = await pool.query(

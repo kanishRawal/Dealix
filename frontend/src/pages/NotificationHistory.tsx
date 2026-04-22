@@ -40,12 +40,11 @@ function getNotificationTypeLabel(type: NotificationType): string {
   }
 }
 
-function formatPrice(price: number | string | null, currency: string | null): string {
+function formatPrice(price: number | string | null, _currency?: string | null): string {
   if (price === null || price === undefined) return '-';
   const numPrice = typeof price === 'string' ? parseFloat(price) : price;
   if (isNaN(numPrice)) return '-';
-  const symbol = currency === 'EUR' ? '\u20AC' : currency === 'GBP' ? '\u00A3' : currency === 'CHF' ? 'CHF ' : '$';
-  return `${symbol}${numPrice.toFixed(2)}`;
+  return `₹${numPrice.toFixed(2)}`;
 }
 
 function getChannelIcon(channel: string): string {

@@ -63,9 +63,8 @@ export default function PriceSelectionModal({
     }
   };
 
-  const formatPrice = (price: number, currency: string) => {
-    const symbol = currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency === 'CHF' ? 'CHF ' : '$';
-    return `${symbol}${price.toFixed(2)}`;
+  const formatPrice = (price: number, _currency?: string) => {
+    return `₹${price.toFixed(2)}`;
   };
 
   const getConfidenceLabel = (confidence: number) => {

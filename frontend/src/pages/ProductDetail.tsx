@@ -162,13 +162,11 @@ export default function ProductDetail() {
     }
   };
 
-  const formatPrice = (price: number | string | null, currency: string | null) => {
+  const formatPrice = (price: number | string | null, _currency?: string | null) => {
     if (price === null || price === undefined) return 'N/A';
     const numPrice = typeof price === 'string' ? parseFloat(price) : price;
     if (isNaN(numPrice)) return 'N/A';
-    const currencySymbol =
-      currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency === 'CHF' ? 'CHF ' : '$';
-    return `${currencySymbol}${numPrice.toFixed(2)}`;
+    return `₹${numPrice.toFixed(2)}`;
   };
 
   if (isLoading) {
@@ -532,7 +530,7 @@ export default function ProductDetail() {
 
       <PriceChart
         prices={prices}
-        currency={product.currency || 'USD'}
+        currency={product.currency || 'INR'}
         onRangeChange={handleRangeChange}
       />
 
@@ -722,7 +720,7 @@ export default function ProductDetail() {
                   placeholder="Enter amount (e.g., 5.00)"
                 />
                 <span className="hint">
-                  Notify when price drops by at least this amount ({product.currency || 'USD'})
+                  Notify when price drops by at least this amount ({product.currency || 'INR'})
                 </span>
               </div>
 
@@ -737,7 +735,7 @@ export default function ProductDetail() {
                   placeholder="Enter target price (e.g., 49.99)"
                 />
                 <span className="hint">
-                  Notify when price drops to or below this amount ({product.currency || 'USD'})
+                  Notify when price drops to or below this amount ({product.currency || 'INR'})
                 </span>
               </div>
             </div>

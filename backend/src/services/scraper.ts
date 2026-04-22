@@ -101,7 +101,7 @@ function extractJsonLdCandidates($: CheerioAPI): PriceCandidate[] {
       if (product?.offers) {
         const offer = Array.isArray(product.offers) ? product.offers[0] : product.offers;
         const priceValue = offer.lowPrice || offer.price || offer.priceSpecification?.price;
-        const currency = offer.priceCurrency || offer.priceSpecification?.priceCurrency || 'USD';
+        const currency = offer.priceCurrency || offer.priceSpecification?.priceCurrency || 'INR';
 
         if (priceValue) {
           const price = parseFloat(String(priceValue));
@@ -198,7 +198,7 @@ function extractGenericCssCandidates($: CheerioAPI): PriceCandidate[] {
       if (priceAmount) {
         const price = parseFloat(priceAmount);
         if (!isNaN(price) && price > 0) {
-          let currency = 'USD';
+          let currency = 'INR';
           const textSources = [text, $el.parent().text(), $el.closest('.price-box').text()];
           for (const source of textSources) {
             if (!source) continue;
@@ -207,10 +207,9 @@ function extractGenericCssCandidates($: CheerioAPI): PriceCandidate[] {
               currency = currencyCodeMatch[1].toUpperCase();
               break;
             }
-            const symbolMatch = source.match(/([$€£¥₹])/);
+            const symbolMatch = source.match(/([₹])/);
             if (symbolMatch) {
-              const symbolMap: Record<string, string> = { '$': 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '₹': 'INR' };
-              currency = symbolMap[symbolMatch[1]] || 'USD';
+              currency = 'INR';
               break;
             }
           }
@@ -247,7 +246,7 @@ function extractGenericCssCandidates($: CheerioAPI): PriceCandidate[] {
 }
 
 // Browser-based scraping for sites that block HTTP requests (e.g., Cloudflare)
-async function scrapeWithBrowser(url: string): Promise<string> {
+export async function scrapeWithBrowser(url: string): Promise<string> {
   const browser = await puppeteer.launch({
     headless: true,
     args: [
@@ -523,6 +522,87 @@ const siteScrapers: SiteScraper[] = [
     },
   },
 
+  // Flipkart
+  {
+    match: (url) => /flipkart\.com/i.test(url),
+    scrape: ($) => {
+      let price: ParsedPrice | null = null;
+      let name: string | null = null;
+      let imageUrl: string | null = null;
+      let stockStatus: StockStatus = 'unknown';
+
+      // Price classes common in Flipkart
+      const priceSelectors = ['.Nx9bqj', '._30jeq3', '.CEmiEU', '.hl05eU', 'div[class*="price"]'];
+      for (const selector of priceSelectors) {
+        const el = $(selector).first();
+        if (el.length) {
+          price = parsePrice(el.text().trim());
+          if (price) break;
+        }
+      }
+
+      // Name
+      name = $('.VU-Tmb').text().trim() || $('.B_NuCI').text().trim() || null;
+      
+      // Image
+      imageUrl = $('img._396cs4').attr('src') || $('img._2r_T1I').attr('src') || $('img.v2bfbI').attr('src') || null;
+
+      // Stock status
+      const outOfStockText = $('._1dVbu9').text().toLowerCase() || $('.G6XhRU').text().toLowerCase() || '';
+      if (outOfStockText.includes('out of stock') || outOfStockText.includes('sold out')) {
+        stockStatus = 'out_of_stock';
+      } else if (price) {
+        stockStatus = 'in_stock';
+      }
+
+      return { name, price, imageUrl, stockStatus };
+    },
+  },
+
+  // Myntra
+  {
+    match: (url) => /myntra\.com/i.test(url),
+    scrape: ($) => {
+      let price: ParsedPrice | null = null;
+      let name: string | null = null;
+      let imageUrl: string | null = null;
+      let stockStatus: StockStatus = 'unknown';
+
+      try {
+        const scripts = $('script:not([src])').toArray();
+        for (const script of scripts) {
+          const content = $(script).html() || '';
+          if (content.includes('pdpData')) {
+            const match = content.match(/window\.__myx\s*=\s*({.+?});/s);
+            if (match) {
+              const data = JSON.parse(match[1]);
+              const pdpPrice = data?.pdpData?.price;
+              if (pdpPrice && pdpPrice.discounted) {
+                price = { price: pdpPrice.discounted, currency: 'INR' };
+              } else if (pdpPrice && pdpPrice.mrp) {
+                price = { price: pdpPrice.mrp, currency: 'INR' };
+              }
+              
+              if (data?.pdpData?.name) name = data.pdpData.name;
+              if (data?.pdpData?.media?.albums?.[0]?.images?.[0]?.src) {
+                imageUrl = data.pdpData.media.albums[0].images[0].src;
+              }
+              break;
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (!price) {
+        const priceEl = $('.pdp-price strong, .pdp-price').first();
+        if (priceEl.length) price = parsePrice(priceEl.text().trim());
+      }
+      if (!name) name = $('.pdp-title').text().trim() || null;
+
+      return { name, price, imageUrl, stockStatus };
+    },
+  },
+
   // Walmart
   {
     match: (url) => /walmart\.com/i.test(url),
@@ -547,7 +627,7 @@ const siteScrapers: SiteScraper[] = [
             if (priceInfo) {
               price = {
                 price: typeof priceInfo.price === 'number' ? priceInfo.price : parseFloat(priceInfo.price),
-                currency: priceInfo.currencyCode || 'USD',
+                currency: priceInfo.currencyCode || 'INR',
               };
             }
 
@@ -814,7 +894,7 @@ const siteScrapers: SiteScraper[] = [
                 if (offer?.price) {
                   price = {
                     price: parseFloat(String(offer.price)),
-                    currency: offer.priceCurrency || 'USD',
+                    currency: offer.priceCurrency || 'INR',
                   };
                   break;
                 }
@@ -1016,7 +1096,7 @@ const siteScrapers: SiteScraper[] = [
             const priceValue = parseFloat(priceAmount);
             if (!isNaN(priceValue) && priceValue > 0) {
               // Detect currency from the page
-              let currency = 'USD';
+              let currency = 'INR';
               const priceText = el.closest('.price-box').text() || el.parent().text() || '';
               const currencyMatch = priceText.match(/\b(CHF|EUR|GBP|USD|CAD|AUD)\b/i);
               if (currencyMatch) {
@@ -1025,7 +1105,7 @@ const siteScrapers: SiteScraper[] = [
                 // Check for currency symbols
                 const symbolMatch = priceText.match(/([$€£])/);
                 if (symbolMatch) {
-                  currency = symbolMatch[1] === '€' ? 'EUR' : symbolMatch[1] === '£' ? 'GBP' : 'USD';
+                  currency = symbolMatch[1] === '€' ? 'EUR' : symbolMatch[1] === '£' ? 'GBP' : 'INR';
                 }
               }
               price = { price: priceValue, currency };
@@ -1103,6 +1183,12 @@ const genericPriceSelectors = [
   '#price',
   '[class*="price" i]',
   '[class*="Price" i]',
+  '.Nx9bqj', // Flipkart
+  '.pdp-price', // Myntra
+  '.amount', // Croma
+  '[data-testid="price"]', // Croma / Generic
+  '.pdp__priceSection__priceListText', // Reliance Digital
+  '.PriceDetails__price', // Tata CLiQ
 ];
 
 const genericNameSelectors = [
@@ -1796,7 +1882,7 @@ function extractJsonLd(
           // 2. price (direct)
           // 3. priceSpecification.price (nested format used by some sites)
           const priceValue = offer.lowPrice || offer.price || offer.priceSpecification?.price;
-          const currency = offer.priceCurrency || offer.priceSpecification?.priceCurrency || 'USD';
+          const currency = offer.priceCurrency || offer.priceSpecification?.priceCurrency || 'INR';
 
           if (priceValue) {
             result.price = {
@@ -1886,7 +1972,7 @@ function extractGenericPrice($: CheerioAPI): ParsedPrice | null {
         const price = parseFloat(priceAmount);
         if (!isNaN(price) && price > 0) {
           // Try to detect currency from nearby elements, parent, or page
-          let currency = 'USD';
+          let currency = 'INR';
 
           // Look for currency in the element's text, parent, and price-box container
           const textSources = [
@@ -1908,8 +1994,8 @@ function extractGenericPrice($: CheerioAPI): ParsedPrice | null {
             // Then try currency symbols
             const symbolMatch = source.match(/([$€£¥₹])/);
             if (symbolMatch) {
-              const symbolMap: Record<string, string> = { '$': 'USD', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '₹': 'INR' };
-              currency = symbolMap[symbolMatch[1]] || 'USD';
+              const symbolMap: Record<string, string> = { '$': 'INR', '€': 'EUR', '£': 'GBP', '¥': 'JPY', '₹': 'INR' };
+              currency = symbolMap[symbolMatch[1]] || 'INR';
               break;
             }
           }

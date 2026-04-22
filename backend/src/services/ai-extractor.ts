@@ -115,7 +115,7 @@ const EXTRACTION_PROMPT = `You are a price extraction assistant. Analyze the fol
 Return a JSON object with these fields:
 - name: The product name/title (string or null)
 - price: The current selling price as a number (not the original/crossed-out price)
-- currency: The currency code (USD, EUR, GBP, etc.)
+- currency: The currency code (INR, USD, EUR, GBP, etc.)
 - imageUrl: The main product image URL (string or null)
 - stockStatus: One of "in_stock", "out_of_stock", or "unknown"
 - confidence: Your confidence in the extraction from 0 to 1
@@ -753,7 +753,7 @@ function parseAIResponse(responseText: string): AIExtractionResult {
       if (!isNaN(priceNum) && priceNum > 0) {
         price = {
           price: priceNum,
-          currency: data.currency || 'USD',
+          currency: data.currency || 'INR',
         };
       }
     }

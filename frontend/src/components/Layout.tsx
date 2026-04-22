@@ -115,6 +115,24 @@ export default function Layout({ children }: LayoutProps) {
           display: flex;
         }
 
+        .navbar-links {
+          display: flex;
+          align-items: center;
+          gap: 1.5rem;
+          margin-left: 2rem;
+        }
+
+        .nav-link {
+          color: var(--text-muted);
+          text-decoration: none;
+          font-weight: 500;
+          transition: color 0.2s;
+        }
+
+        .nav-link:hover {
+          color: var(--primary);
+        }
+
         .navbar-brand-ghost {
           background: linear-gradient(90deg, var(--text) 0%, var(--text) 20%, transparent 100%);
           -webkit-background-clip: text;
@@ -301,10 +319,16 @@ export default function Layout({ children }: LayoutProps) {
           <Link to="/" className="navbar-brand">
             <img src="/icon.svg" alt="" className="navbar-brand-icon" />
             <span className="navbar-brand-text">
-              <span>Price</span>
-              <span className="navbar-brand-ghost">Ghost</span>
+              <span>Deal</span>
+              <span className="navbar-brand-ghost">ix</span>
             </span>
           </Link>
+
+          {user && (
+            <div className="navbar-links">
+              <Link to="/search" className="nav-link">Search Catalog</Link>
+            </div>
+          )}
 
           <div className="navbar-user">
             <button

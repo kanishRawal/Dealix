@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/header.svg" alt="PriceGhost" width="580">
+  <img src="assets/header.svg" alt="Dealix" width="580">
 </p>
 
 <p align="center">
@@ -15,11 +15,11 @@
 
 ## You Choose the Price. Always.
 
-**Unlike other price trackers that silently pick a price and hope it's right**, PriceGhost uses a multi-strategy extraction system with a unique **Price Voting Modal** that puts you in control.
+**Unlike other price trackers that silently pick a price and hope it's right**, Dealix uses a multi-strategy extraction system with a unique **Price Voting Modal** that puts you in control.
 
 ### How It Works
 
-When you add a product, PriceGhost runs **four independent extraction methods** in parallel:
+When you add a product, Dealix runs **four independent extraction methods** in parallel:
 
 | Method | How It Works | Reliability |
 |--------|--------------|-------------|
@@ -69,7 +69,7 @@ Built with Claude Opus 4.5.
 
 ## Strongly Recommended: Enable AI Features
 
-While PriceGhost includes multiple scraping strategies (JSON-LD, meta tags, CSS selectors, pattern matching, and headless browser), **we highly recommend enabling AI-powered features** for the best results.
+While Dealix includes multiple scraping strategies (JSON-LD, meta tags, CSS selectors, pattern matching, and headless browser), **we highly recommend enabling AI-powered features** for the best results.
 
 Modern e-commerce sites use increasingly complex layouts, dynamic pricing, and anti-scraping measures. AI can understand page context and reliably extract prices even from difficult sites.
 
@@ -145,7 +145,7 @@ The cost is minimal (fractions of a cent per API call with Claude Haiku/GPT-4o-m
 
 ## Supported Retailers
 
-PriceGhost has **site-specific scrapers** optimized for:
+Dealix has **site-specific scrapers** optimized for:
 
 | Retailer | Browser Rendering | Notes |
 |----------|-------------------|-------|
@@ -255,7 +255,7 @@ npm run dev
 5. Use the toggle to enable/disable without losing your configuration
 
 #### ntfy.sh
-1. Choose a unique topic name (e.g., `priceghost-yourname`)
+1. Choose a unique topic name (e.g., `dealix-yourname`)
 2. Subscribe to your topic on your phone:
    - **Android**: Install [ntfy app](https://play.google.com/store/apps/details?id=io.heckel.ntfy) and subscribe to your topic
    - **iOS**: Install [ntfy app](https://apps.apple.com/app/ntfy/id1625396347) and subscribe to your topic
@@ -285,7 +285,7 @@ For dramatically improved compatibility with difficult sites:
 
 #### Recommended Models
 
-Based on testing, these models work best with PriceGhost:
+Based on testing, these models work best with Dealix:
 
 | Provider | Model | Notes |
 |----------|-------|-------|

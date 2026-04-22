@@ -65,7 +65,7 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       await priceHistoryQueries.create(
         product.id,
         selectedPrice,
-        'USD', // TODO: Get currency from selection
+        'INR', // TODO: Get currency from selection
         null
       );
 

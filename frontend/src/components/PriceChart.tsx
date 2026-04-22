@@ -36,7 +36,7 @@ const DATE_RANGES = [
 
 export default function PriceChart({
   prices,
-  currency,
+  currency: _currency,
   onRangeChange,
 }: PriceChartProps) {
   const [selectedRange, setSelectedRange] = useState<number | undefined>(30);
@@ -58,8 +58,6 @@ export default function PriceChart({
     onRangeChange?.(days);
   };
 
-  const currencySymbol =
-    currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency === 'CHF' ? 'CHF ' : '$';
 
   const chartData = prices.map((p) => ({
     date: new Date(p.recorded_at).getTime(),
@@ -80,7 +78,7 @@ export default function PriceChart({
 
   const formatPrice = (value: number) => {
     if (value === null || value === undefined || isNaN(value)) return 'N/A';
-    return `${currencySymbol}${value.toFixed(2)}`;
+    return `₹${value.toFixed(2)}`;
   };
 
   if (prices.length === 0) {
@@ -105,6 +103,7 @@ export default function PriceChart({
       <style>{`
         .price-chart {
           background: var(--surface);
+          backdrop-filter: var(--blur);
           border-radius: 0.75rem;
           padding: 1.5rem;
           box-shadow: var(--shadow);

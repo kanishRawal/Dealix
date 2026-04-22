@@ -44,9 +44,8 @@ RUN apt-get update && apt-get install -y \
     --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# Set Puppeteer to use installed Chromium
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
-ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+# Set Puppeteer cache dir so the downloaded Chrome is accessible to the non-root user
+ENV PUPPETEER_CACHE_DIR=/app/.puppeteer-cache
 
 # Copy package files
 COPY package*.json ./

@@ -74,7 +74,7 @@ async function checkPrices(): Promise<void> {
                   productUrl: product.url,
                   type: 'back_in_stock',
                   newPrice: scrapedData.price?.price,
-                  currency: scrapedData.price?.currency || 'USD',
+                  currency: scrapedData.price?.currency || 'INR',
                 };
                 const result = await sendNotifications(userSettings, payload);
                 console.log(`Back-in-stock notification sent for product ${product.id}`);
@@ -88,7 +88,7 @@ async function checkPrices(): Promise<void> {
                     old_stock_status: product.stock_status,
                     new_stock_status: scrapedData.stockStatus,
                     new_price: scrapedData.price?.price,
-                    currency: scrapedData.price?.currency || 'USD',
+                    currency: scrapedData.price?.currency || 'INR',
                     channels_notified: result.channelsNotified,
                     product_name: product.name || 'Unknown Product',
                     product_url: product.url,

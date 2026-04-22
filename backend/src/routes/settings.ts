@@ -135,7 +135,7 @@ router.post('/notifications/test/telegram', async (req: AuthRequest, res: Respon
         type: 'price_drop',
         oldPrice: 29.99,
         newPrice: 19.99,
-        currency: 'USD',
+        currency: 'INR',
       }
     );
 
@@ -168,7 +168,7 @@ router.post('/notifications/test/discord', async (req: AuthRequest, res: Respons
       type: 'price_drop',
       oldPrice: 29.99,
       newPrice: 19.99,
-      currency: 'USD',
+      currency: 'INR',
     });
 
     if (success) {
@@ -203,7 +203,7 @@ router.post('/notifications/test/pushover', async (req: AuthRequest, res: Respon
         type: 'price_drop',
         oldPrice: 29.99,
         newPrice: 19.99,
-        currency: 'USD',
+        currency: 'INR',
       }
     );
 
@@ -238,7 +238,7 @@ router.post('/notifications/test/ntfy', async (req: AuthRequest, res: Response) 
         type: 'price_drop',
         oldPrice: 29.99,
         newPrice: 19.99,
-        currency: 'USD',
+        currency: 'INR',
       },
       settings.ntfy_server_url,
       settings.ntfy_username,
@@ -301,7 +301,7 @@ router.post('/notifications/test/gotify', async (req: AuthRequest, res: Response
         type: 'price_drop',
         oldPrice: 29.99,
         newPrice: 19.99,
-        currency: 'USD',
+        currency: 'INR',
       }
     );
 

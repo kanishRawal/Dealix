@@ -39,7 +39,7 @@ const initDatabase = async () => {
         id SERIAL PRIMARY KEY,
         product_id INTEGER REFERENCES products(id) ON DELETE CASCADE,
         price DECIMAL(10,2) NOT NULL,
-        currency VARCHAR(10) DEFAULT 'USD',
+        currency VARCHAR(10) DEFAULT 'INR',
         recorded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);

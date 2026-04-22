@@ -77,13 +77,11 @@ export default function ProductCard({ product, onDelete, onRefresh, isSelected, 
       setIsRefreshing(false);
     }
   };
-  const formatPrice = (price: number | string | null, currency: string | null) => {
+  const formatPrice = (price: number | string | null, _currency?: string | null) => {
     if (price === null || price === undefined) return 'N/A';
     const numPrice = typeof price === 'string' ? parseFloat(price) : price;
     if (isNaN(numPrice)) return 'N/A';
-    const currencySymbol =
-      currency === 'EUR' ? '€' : currency === 'GBP' ? '£' : currency === 'CHF' ? 'CHF ' : '$';
-    return `${currencySymbol}${numPrice.toFixed(2)}`;
+    return `₹${numPrice.toFixed(2)}`;
   };
 
   const formatPriceChange = (change: number | null | undefined) => {
@@ -125,6 +123,7 @@ export default function ProductCard({ product, onDelete, onRefresh, isSelected, 
         .product-list-item {
           position: relative;
           background: var(--surface);
+          backdrop-filter: var(--blur);
           border-radius: 0.75rem;
           box-shadow: var(--shadow);
           padding: 1rem;

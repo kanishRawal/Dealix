@@ -3,30 +3,22 @@ export interface ParsedPrice {
   currency: string;
 }
 
-// Currency symbols and their codes
+// Currency symbols and their codes - strictly enforcing INR
 const currencyMap: Record<string, string> = {
-  '$': 'USD',
-  '€': 'EUR',
-  '£': 'GBP',
-  '¥': 'JPY',
   '₹': 'INR',
-  'Fr.': 'CHF',
-  'CHF': 'CHF',
-  'CAD': 'CAD',
-  'AUD': 'AUD',
-  'USD': 'USD',
-  'EUR': 'EUR',
-  'GBP': 'GBP',
+  'Rs.': 'INR',
+  'RS.': 'INR',
+  'Rs': 'INR',
+  'RS': 'INR',
+  'INR': 'INR',
 };
 
 // Patterns to match prices in text
 const pricePatterns = [
-  // $29.99 or $29,99 or $ 29.99
-  /(?<currency>[$€£¥₹])\s*(?<price>[\d,]+\.?\d*)/,
-  // CHF 29.99 or Fr. 29.99 (Swiss franc prefix)
-  /(?<currency>CHF|Fr\.)\s*(?<price>[\d,]+\.?\d*)/i,
-  // 29.99 USD or 29,99 EUR or 29.99 CHF
-  /(?<price>[\d,]+\.?\d*)\s*(?<currency>USD|EUR|GBP|CAD|AUD|JPY|INR|CHF)/i,
+  // ₹ 29.99 or Rs. 29.99
+  /(?<currency>[₹]|Rs\.?)\s*(?<price>[\d,]+\.?\d*)/i,
+  // 29.99 INR
+  /(?<price>[\d,]+\.?\d*)\s*(?<currency>INR|Rs\.?)/i,
   // Plain number with optional decimal (fallback)
   /(?<price>\d{1,3}(?:[,.\s]?\d{3})*(?:[.,]\d{2})?)/,
 ];
@@ -55,13 +47,12 @@ export function parsePrice(text: string): ParsedPrice | null {
     const match = cleanText.match(pattern);
     if (match && match.groups) {
       const priceStr = match.groups.price || match[1];
-      const currencySymbol = match.groups.currency || '$';
+      const currencySymbol = match.groups.currency || '₹';
 
       if (priceStr) {
         const price = normalizePrice(priceStr);
         if (price !== null && price > 0) {
-          const currency = currencyMap[currencySymbol] || 'USD';
-          return { price, currency };
+          return { price, currency: 'INR' };
         }
       }
     }
@@ -72,7 +63,7 @@ export function parsePrice(text: string): ParsedPrice | null {
   if (numberMatch) {
     const price = normalizePrice(numberMatch[0]);
     if (price !== null && price > 0) {
-      return { price, currency: 'USD' };
+      return { price, currency: 'INR' };
     }
   }
 
@@ -107,7 +98,7 @@ export function extractPricesFromText(html: string): ParsedPrice[] {
 
   // Match all price-like patterns in the HTML
   const allMatches = html.matchAll(
-    /(?:[$€£¥₹])\s*[\d,]+\.?\d*|(?:CHF|Fr\.)\s*[\d,]+\.?\d*|[\d,]+\.?\d*\s*(?:USD|EUR|GBP|CAD|AUD|CHF)/gi
+    /(?:[₹]|Rs\.?)\s*[\d,]+\.?\d*|[\d,]+\.?\d*\s*(?:INR)/gi
   );
 
   for (const match of allMatches) {
@@ -126,12 +117,12 @@ export function findMostLikelyPrice(prices: ParsedPrice[]): ParsedPrice | null {
   if (prices.length === 1) return prices[0];
 
   // Filter out very small prices (likely coupons, savings amounts, not actual product prices)
-  // Most real products cost at least $2-3, and coupon amounts are often $1-5
-  const validPrices = prices.filter((p) => p.price >= 5);
+  // Most real products cost at least ₹50, and coupon amounts are often ₹10-20
+  const validPrices = prices.filter((p) => p.price >= 50);
 
-  // If no prices above $5, try with a lower threshold but above typical coupon amounts
+  // If no prices above ₹50, try with a lower threshold but above typical coupon amounts
   if (validPrices.length === 0) {
-    const lowThresholdPrices = prices.filter((p) => p.price >= 2);
+    const lowThresholdPrices = prices.filter((p) => p.price >= 20);
     if (lowThresholdPrices.length > 0) {
       lowThresholdPrices.sort((a, b) => a.price - b.price);
       return lowThresholdPrices[0];
